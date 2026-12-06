@@ -266,7 +266,7 @@ let tasks=null;
 try{tasks=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* actividades predeterminadas (solo la primera vez que se abre la app) */
 if(!Array.isArray(tasks))tasks=[
-  {id:1,name:'Gimnasio',icon:'pesa',color:'#ff375f',goal:1,unit:'sesión',group:'Hábitos',period:'dia',once:true,log:[]},
+  {id:1,name:'Gimnasio',icon:'pesa',color:'#ff375f',goal:5,unit:'días',group:'Hábitos',period:'semana',once:true,log:[]},
   {id:2,name:'Creatina',icon:'pastilla',color:'#64d2ff',goal:1,unit:'toma',group:'Hábitos',period:'dia',once:true,log:[]}
 ];
 /* semana 1 = la semana en que se empezó a usar la app */
@@ -301,12 +301,20 @@ try{
     localStorage.setItem(KEY,JSON.stringify(tasks));localStorage.setItem('progreso.asig2','1');localStorage.setItem('progreso.asig1','1');
   }
 }catch(e){}
+/* gimnasio: objetivo de 5 días por semana (se aplica una sola vez) */
+try{
+  if(!localStorage.getItem('progreso.gym5')){
+    const g=tasks.find(t=>t.group==='Hábitos'&&t.name==='Gimnasio');
+    if(g)Object.assign(g,{period:'semana',goal:5,unit:'días',once:true});
+    localStorage.setItem(KEY,JSON.stringify(tasks));localStorage.setItem('progreso.gym5','1');
+  }
+}catch(e){}
 /* restauración (una sola vez): vuelve a crear las ruedas predeterminadas que falten */
 try{
   if(!localStorage.getItem('progreso.restore1')){
     let nid=Math.max(2000,...tasks.map(t=>+t.id||0))+1;
     const ensure=(o)=>{if(!tasks.some(t=>t.group===o.group&&t.name===o.name))tasks.push({id:nid++,log:[],once:false,...o})};
-    ensure({name:'Gimnasio',icon:'pesa',color:'#ff375f',goal:1,unit:'sesión',group:'Hábitos',period:'dia',once:true});
+    ensure({name:'Gimnasio',icon:'pesa',color:'#ff375f',goal:5,unit:'días',group:'Hábitos',period:'semana',once:true});
     ensure({name:'Creatina',icon:'pastilla',color:'#64d2ff',goal:1,unit:'toma',group:'Hábitos',period:'dia',once:true});
     const SUBJ=[
       ['Cálculo Teoría','calculo','#0a84ff',[['Límites',10],['Derivadas',29]]],
